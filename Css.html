@@ -1,0 +1,90 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+  :root { --paper: #f3f0e8; --card: #fbfaf6; --ink: #111111; --gray: #66635c; --light: #e2ddd1; --orange: #ff5a1f; --tape: #e7dcbf; --green: #1f7a4a; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body { font-family: "Public Sans", system-ui, sans-serif; background: var(--paper); color: var(--ink); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  h1, h2, h3, .bb { font-family: "Bebas Neue", Impact, sans-serif; font-weight: 400; margin: 0; line-height: .92; letter-spacing: .01em; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: var(--ink); }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 18px; }
+  .gray { color: var(--gray); }
+  .or { color: var(--orange); }
+
+  /* Potongan label hitam (cut-out) */
+  .cut { display: inline-block; background: var(--ink); color: var(--paper); padding: 2px 10px 0; font-family: "Bebas Neue"; font-size: 22px; letter-spacing: .06em; transform: rotate(-2deg); }
+  .cut.or { background: var(--orange); color: var(--ink); }
+  .tape { position: absolute; width: 96px; height: 26px; background: var(--tape); opacity: .92; z-index: 2; }
+  .tape.l { top: -12px; left: 18px; transform: rotate(-6deg); }
+  .tape.r { top: -10px; right: 22px; transform: rotate(5deg); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 22px; border: 3px solid var(--ink); background: var(--ink); color: var(--paper); font-weight: 800; font-size: 15px; text-transform: uppercase; letter-spacing: .06em; border-radius: 0; text-decoration: none; white-space: nowrap; }
+  .btn:hover { background: var(--orange); color: var(--ink); }
+  .btn.or { background: var(--orange); color: var(--ink); }
+  .btn.or:hover { background: var(--ink); color: var(--paper); }
+  .btn.line { background: transparent; color: var(--ink); }
+  .btn.line:hover { background: var(--ink); color: var(--paper); }
+  .btn.sm { min-height: 36px; padding: 0 12px; font-size: 12px; border-width: 2px; }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; }
+  .ico { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+  .input { width: 100%; min-height: 50px; padding: 10px 12px; border: 3px solid var(--ink); background: var(--card); font-size: 16px; border-radius: 0; outline: none; }
+  .input:focus { border-color: var(--orange); }
+  textarea.input { min-height: 90px; resize: vertical; }
+  .field { display: block; }
+  .field > span { display: block; font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; margin-bottom: 6px; }
+  .grid2 { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+
+  .prog { height: 18px; border: 3px solid var(--ink); background: var(--card); position: relative; }
+  .prog i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--orange); border-right: 3px solid var(--ink); }
+  .prog.full i { border-right: 0; }
+  .tag { display: inline-block; border: 2px solid var(--ink); padding: 0 8px; font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; background: var(--card); white-space: nowrap; }
+  .tag.k { background: var(--ink); color: var(--paper); } .tag.o { background: var(--orange); } .tag.g { background: var(--green); color: #fff; border-color: var(--green); }
+
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) rotate(-1deg); z-index: 99; background: var(--ink); color: var(--paper); padding: 12px 18px; font-weight: 700; display: none; max-width: calc(100% - 32px); border-left: 10px solid var(--orange); }
+  .toast.err { background: var(--orange); color: var(--ink); border-left-color: var(--ink); }
+  dialog { border: 3px solid var(--ink); border-radius: 0; padding: 0; width: min(620px, calc(100% - 20px)); background: var(--paper); color: var(--ink); box-shadow: 10px 10px 0 var(--ink); }
+  dialog::backdrop { background: rgba(17, 17, 17, .7); }
+  .dhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 18px; background: var(--ink); color: var(--paper); }
+  .dhead h3 { font-size: 34px; }
+  .dhead button { background: var(--orange); border: 0; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; padding: 0; color: var(--ink); }
+  .dbody { padding: 20px; display: grid; gap: 14px; max-height: 78vh; overflow-y: auto; }
+  @media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } dialog { box-shadow: 6px 6px 0 var(--ink); } }
+</style>
+<script>
+  function $(s, el) { return (el || document).querySelector(s); }
+  function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function toast(msg, err) { var t = $('#toast'); if (!t) return; t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(function () { t.style.display = 'none'; }, 4500); }
+  function rpc(fn) { var a = [].slice.call(arguments, 1); return new Promise(function (ok, no) { var r = google.script.run.withSuccessHandler(ok).withFailureHandler(no); r[fn].apply(r, a); }); }
+  function rupiah(n) { return 'Rp' + Math.round(Number(n || 0)).toLocaleString('id-ID'); }
+  function singkat(n) { n = Number(n || 0); return n >= 1e9 ? (Math.round(n / 1e8) / 10 + ' M').replace('.', ',') : n >= 1e6 ? (Math.round(n / 1e5) / 10 + ' jt').replace('.', ',') : n >= 1e3 ? Math.round(n / 1e3) + ' rb' : String(n); }
+  var BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], BULAN_P = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  function tgl(t) { if (!t) return '-'; var p = t.slice(0, 10).split('-'); return +p[2] + ' ' + BULAN[+p[1] - 1] + ' ' + p[0]; }
+  function lalu(w, kini) { var a = new Date(w.replace(' ', 'T') + ':00'), m = Math.round((kini - a) / 60000); return m < 60 ? Math.max(1, m) + ' menit lalu' : m < 1440 ? Math.round(m / 60) + ' jam lalu' : Math.round(m / 1440) + ' hari lalu'; }
+  function unduh(csv, nama) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = nama; a.click(); }
+  /** Pola titik raster (halftone) SVG, warna flat. */
+  function raster(w, h, c, r) { var s = ''; for (var y = 0; y < h; y += 12) for (var x = (y / 12) % 2 ? 6 : 0; x < w; x += 12) s += '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 2.4) + '"/>'; return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" fill="' + c + '">' + s + '</svg>'; }
+  // Ikon garis (gaya Lucide)
+  var IK = {
+    heart: '<svg class="ico" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+    pin: '<svg class="ico" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+    clock: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+    users: '<svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    file: '<svg class="ico" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>',
+    link: '<svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
+    x: '<svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    check: '<svg class="ico" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+    msg: '<svg class="ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    arrowl: '<svg class="ico" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>',
+    arrow: '<svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg>',
+    copy: '<svg class="ico" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    search: '<svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+    dl: '<svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>',
+    share: '<svg class="ico" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>'
+  };
+</script>

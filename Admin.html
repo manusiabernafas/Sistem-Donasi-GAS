@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <?!= include('Css'); ?>
+  <style>
+    .login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .login form { width: min(420px, 100%); border: 3px solid var(--ink); background: var(--card); padding: 28px; display: grid; gap: 14px; position: relative; box-shadow: 10px 10px 0 var(--ink); }
+    header { border-bottom: 3px solid var(--ink); background: var(--ink); color: var(--paper); }
+    header .wrap { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
+    header h1 { font-size: 40px; }
+    header .btn.line { color: var(--paper); border-color: var(--paper); }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 3px solid var(--ink); margin: 22px 0; background: var(--card); }
+    .stats div { padding: 14px 18px; }
+    .stats div + div { border-left: 3px solid var(--ink); }
+    .stats b { display: block; font-family: "Bebas Neue"; font-weight: 400; font-size: 44px; line-height: .9; }
+    .stats small { font-weight: 800; text-transform: uppercase; letter-spacing: .1em; font-size: 11px; }
+    .stats div:first-child { background: var(--orange); }
+    nav.tabs { display: flex; border: 3px solid var(--ink); background: var(--card); overflow-x: auto; }
+    nav.tabs button { border: 0; border-right: 3px solid var(--ink); background: transparent; padding: 12px 20px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; font-size: 13px; white-space: nowrap; }
+    nav.tabs button.on { background: var(--ink); color: var(--paper); }
+    .pane { display: none; padding: 22px 0 50px; }
+    .pane.on { display: block; }
+    .cocok { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; border: 3px solid var(--ink); background: var(--card); padding: 16px; margin-bottom: 18px; }
+    .row { display: grid; grid-template-columns: 1.2fr 1.4fr 150px auto; gap: 14px; align-items: center; border: 3px solid var(--ink); border-bottom: 0; background: var(--card); padding: 12px 16px; }
+    .rows .row:last-child { border-bottom: 3px solid var(--ink); }
+    .row .t { font-family: "Bebas Neue"; font-size: 30px; line-height: .9; }
+    .row .t em { font-style: normal; background: var(--orange); padding: 0 3px; }
+    .row .act { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .row.exp { opacity: .55; }
+    .two { display: grid; grid-template-columns: .9fr 1.1fr; gap: 26px; align-items: start; }
+    .box { border: 3px solid var(--ink); background: var(--card); padding: 20px; position: relative; }
+    .box h3 { font-size: 34px; margin-bottom: 12px; }
+    .it { border-left: 6px solid var(--orange); padding: 6px 0 6px 12px; margin-bottom: 12px; }
+    .it b { display: block; }
+    .pr { display: grid; grid-template-columns: 1.6fr 1fr auto; gap: 14px; align-items: center; border-bottom: 2px solid var(--ink); padding: 12px 0; }
+    .pr .act { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    @media (max-width: 900px) { .two { grid-template-columns: 1fr; } .row { grid-template-columns: 1fr auto; } .row .x { grid-column: 1 / -1; } .row .act { grid-column: 1 / -1; justify-content: flex-start; } .stats { grid-template-columns: 1fr 1fr; } .stats div:nth-child(3) { border-left: 0; } .stats div:nth-child(n+3) { border-top: 3px solid var(--ink); } .pr { grid-template-columns: 1fr; } .pr .act { justify-content: flex-start; } }
+  </style>
+</head>
+<body>
+  <div id="vLogin" class="login">
+    <form id="fLogin"><div class="tape l"></div>
+      <span class="cut or" style="justify-self:start">Khusus pengurus</span>
+      <h1 style="font-size:64px">Buku kas</h1>
+      <label class="field"><span>Password</span><input class="input" type="password" name="password" required autocomplete="current-password"></label>
+      <button class="btn" id="btnLogin">Masuk</button>
+    </form>
+  </div>
+
+  <div id="vApp" hidden>
+    <header><div class="wrap"><h1 id="judul">Pengurus</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn line sm" href="<?= urlApp ?>" target="_blank">Halaman publik</a><button class="btn line sm" id="btnCsv">CSV</button><button class="btn line sm" id="btnKeluar">Keluar</button></div></div></header>
+    <div class="wrap">
+      <div class="stats" id="stats"></div>
+      <nav class="tabs" id="tabs"><button data-t="ver" class="on">Verifikasi donasi</button><button data-t="sal">Penyaluran</button><button data-t="prog">Program</button><button data-t="riw">Donasi diterima</button></nav>
+
+      <section class="pane on" id="p-ver">
+        <div class="cocok"><label class="field" style="flex:1;min-width:220px"><span>Cocokkan mutasi: nominal masuk di rekening</span><input class="input" id="cariNom" inputmode="numeric" placeholder="contoh 100127"></label><button class="btn or" id="btnCari">Cari</button><span class="gray" id="hasilCari" style="font-weight:600"></span></div>
+        <div class="rows" id="menunggu"></div>
+      </section>
+
+      <section class="pane" id="p-sal">
+        <div class="two">
+          <form class="box" id="fSal" style="display:grid;gap:12px"><div class="tape l"></div><h3>Catat penyaluran</h3>
+            <label class="field"><span>Program</span><select class="input" name="program" id="salProg"></select></label>
+            <div class="gray" id="salSaldo" style="font-weight:700"></div>
+            <div class="grid2"><label class="field"><span>Tanggal</span><input class="input" type="date" name="tanggal" required></label><label class="field"><span>Jumlah (Rp)</span><input class="input" name="jumlah" inputmode="numeric" required></label></div>
+            <label class="field"><span>Judul</span><input class="input" name="judul" maxlength="100" required placeholder="Paket sembako untuk 40 KK"></label>
+            <label class="field"><span>Keterangan</span><textarea class="input" name="ket" maxlength="400"></textarea></label>
+            <label class="field"><span>Link bukti (https, opsional)</span><input class="input" name="bukti" placeholder="https://drive.google.com/..."></label>
+            <button class="btn or">Simpan &amp; tampilkan ke publik</button>
+          </form>
+          <div class="box"><h3>Riwayat penyaluran</h3><div id="riwSal"></div></div>
+        </div>
+      </section>
+
+      <section class="pane" id="p-prog">
+        <div class="box" style="margin-bottom:22px"><h3>Program</h3><div id="progList"></div><p class="gray" style="font-size:14px;margin:12px 0 0">Tambah program baru di sheet <b>Program</b>: Kode, Judul, Kategori, Target, Mulai, Deadline, Lokasi, Ringkasan, Cerita (paragraf dipisah baris baru), Status.</p></div>
+        <form class="box" id="fTunai" style="display:grid;gap:12px;max-width:640px"><h3>Catat donasi tunai / kotak amal</h3>
+          <div class="grid2"><label class="field"><span>Program</span><select class="input" name="program" id="tnProg"></select></label><label class="field"><span>Nominal</span><input class="input" name="nominal" inputmode="numeric" required></label></div>
+          <div class="grid2"><label class="field"><span>Nama (kosong = Hamba Allah)</span><input class="input" name="nama"></label><label class="field"><span>Pesan</span><input class="input" name="pesan"></label></div>
+          <button class="btn">Catat sebagai diterima</button></form>
+      </section>
+
+      <section class="pane" id="p-riw"><div class="rows" id="terima"></div></section>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    var TOKEN = null, A = null;
+    try { TOKEN = sessionStorage.getItem('tok_donasi'); } catch (e) {}
+    $('#fLogin').addEventListener('submit', function (e) {
+      e.preventDefault(); var b = $('#btnLogin'); b.disabled = true;
+      rpc('masukAdmin', e.target.password.value).then(function (t) { TOKEN = t; try { sessionStorage.setItem('tok_donasi', t); } catch (x) {} return muat(); })
+        .catch(function (e) { toast(e.message, true); }).then(function () { b.disabled = false; });
+    });
+    $('#btnKeluar').onclick = function () { try { sessionStorage.removeItem('tok_donasi'); } catch (x) {} location.reload(); };
+    function gagal(e) { toast(e.message, true); if (/Sesi/.test(e.message)) { $('#vApp').hidden = true; $('#vLogin').hidden = false; } }
+    function nomTotal(t) { var s = t.toLocaleString('id-ID'); return 'Rp' + s.slice(0, -3) + '<em>' + s.slice(-3) + '</em>'; }
+
+    function muat() {
+      return rpc('getAdmin', TOKEN).then(function (d) {
+        A = d; $('#vLogin').hidden = true; $('#vApp').hidden = false; $('#judul').textContent = d.nama;
+        $('#stats').innerHTML = '<div><b>' + d.angka.menunggu + '</b><small>menunggu verifikasi</small></div><div><b>' + singkat(d.angka.hariIni) + '</b><small>diverifikasi hari ini</small></div><div><b>' + singkat(d.angka.terkumpul) + '</b><small>total terkumpul</small></div><div><b>' + singkat(d.angka.saldo) + '</b><small>saldo belum disalurkan</small></div>';
+        var kini = new Date();
+        $('#menunggu').innerHTML = d.menunggu.length ? d.menunggu.map(function (x) {
+          return '<div class="row' + (x.kedaluwarsa ? ' exp' : '') + '" data-id="' + esc(x.id) + '"><span><span class="t">' + nomTotal(x.total) + '</span><br><span class="gray" style="font-size:13px">' + esc(x.id) + ' &middot; ' + esc(x.metode) + ' &middot; ' + esc(lalu(x.waktu, kini)) + (x.kedaluwarsa ? ' &middot; kedaluwarsa' : '') + '</span></span>' +
+            '<span class="x"><b>' + esc(x.nama) + '</b>' + (x.anonim ? ' <span class="tag">anonim</span>' : '') + '<br><span class="gray" style="font-size:14px">' + esc(x.program) + (x.pesan ? ' &middot; "' + esc(x.pesan) + '"' : '') + '</span></span>' +
+            '<span class="x"><a target="_blank" href="https://wa.me/' + esc(x.hp) + '">' + esc(x.hp) + '</a></span><span class="act"><button class="btn or sm" data-v="1">' + IK.check + 'Terima</button><button class="btn line sm" data-v="0">Tolak</button></span></div>';
+        }).join('') : '<div class="box"><span class="cut">Tidak ada donasi menunggu</span></div>';
+        var opsi = d.program.map(function (p) { return '<option value="' + esc(p.kode) + '">' + esc(p.judul) + '</option>'; }).join('');
+        var v1 = $('#salProg').value; $('#salProg').innerHTML = opsi; if (v1) $('#salProg').value = v1; $('#tnProg').innerHTML = opsi; saldo();
+        if (!$('#fSal').tanggal.value) $('#fSal').tanggal.value = d.hariIni;
+        $('#riwSal').innerHTML = d.penyaluran.map(function (s) { return '<div class="it"><span class="gray" style="font-size:12px;font-weight:800;text-transform:uppercase">' + esc(tgl(s.tanggal)) + ' &middot; ' + esc(s.program) + '</span><b>' + esc(s.judul) + '</b><span class="bb" style="font-size:26px">' + rupiah(s.jumlah) + '</span>' + (s.bukti ? ' <a target="_blank" rel="noopener noreferrer" href="' + esc(s.bukti) + '">bukti</a>' : '') + '</div>'; }).join('') || '<p class="gray">Belum ada.</p>';
+        $('#progList').innerHTML = d.program.map(function (p) {
+          return '<div class="pr"><span><b>' + esc(p.judul) + '</b> <span class="tag ' + (p.status === 'Aktif' ? 'o' : p.status === 'Ditutup' ? 'k' : 'g') + '">' + esc(p.status) + '</span><br><span class="gray" style="font-size:13px">' + esc(p.kode) + ' &middot; ' + p.donatur + ' donatur' + (p.deadline ? ' &middot; deadline ' + esc(tgl(p.deadline)) : '') + '</span><div class="prog" style="margin-top:6px"><i style="width:' + (p.persen == null ? 100 : p.persen) + '%"></i></div></span>' +
+            '<span><span class="bb" style="font-size:26px">' + rupiah(p.terkumpul) + '</span><br><span class="gray" style="font-size:13px">saldo ' + rupiah(p.saldo) + '</span></span><span class="act">' +
+            ['Aktif', 'Selesai', 'Ditutup'].filter(function (s) { return s !== p.statusSheet; }).map(function (s) { return '<button class="btn line sm" data-k="' + esc(p.kode) + '" data-s="' + s + '">' + s + '</button>'; }).join('') + '</span></div>';
+        }).join('');
+        $('#terima').innerHTML = d.terima.map(function (x) {
+          var pesan = 'Terima kasih ' + x.nama + ', donasi ' + rupiah(x.total) + ' untuk "' + x.program + '" sudah kami terima. Semoga menjadi amal kebaikan. Laporan penggunaan dana bisa dilihat di halaman donasi kami.';
+          return '<div class="row"><span><span class="t">' + rupiah(x.total) + '</span><br><span class="gray" style="font-size:13px">' + esc(x.id) + ' &middot; ' + esc(x.verif) + '</span></span><span class="x"><b>' + esc(x.nama) + '</b>' + (x.anonim ? ' <span class="tag">anonim</span>' : '') + '<br><span class="gray" style="font-size:14px">' + esc(x.program) + '</span></span><span class="x">' + esc(x.metode) + '</span>' +
+            '<span class="act">' + (x.hp && x.hp !== '-' ? '<a class="btn line sm" target="_blank" href="https://wa.me/' + esc(x.hp) + '?text=' + encodeURIComponent(pesan) + '">' + IK.msg + 'Terima kasih</a>' : '') + '</span></div>';
+        }).join('');
+      }).catch(gagal);
+    }
+    function saldo() { var p = A.program.filter(function (x) { return x.kode === $('#salProg').value; })[0]; $('#salSaldo').textContent = p ? 'Saldo tersedia: ' + rupiah(p.saldo) : ''; }
+    $('#salProg').onchange = saldo;
+
+    $('#menunggu').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-v]'); if (!b) return; var row = b.closest('.row'), id = row.dataset.id;
+      if (b.dataset.v === '0' && !confirm('Tolak donasi ' + id + '? Gunakan jika transfer tidak ditemukan.')) return;
+      b.disabled = true;
+      rpc('verifikasi', TOKEN, id, b.dataset.v === '1').then(function (r) {
+        toast(r.id + ' ' + r.status.toLowerCase() + '.');
+        if (r.status === 'Diterima' && r.hp) { var t = 'Terima kasih ' + r.nama + ', donasi ' + rupiah(r.total) + ' sudah kami terima. Semoga berkah.'; window.open('https://wa.me/' + r.hp + '?text=' + encodeURIComponent(t), '_blank'); }
+        muat();
+      }).catch(gagal);
+    });
+    $('#btnCari').onclick = function () {
+      rpc('cariTransfer', TOKEN, $('#cariNom').value).then(function (r) {
+        $$('#menunggu .row').forEach(function (x) { x.style.outline = r.some(function (y) { return y.id === x.dataset.id; }) ? '5px solid var(--orange)' : ''; });
+        $('#hasilCari').textContent = r.length ? r.length + ' donasi cocok: ' + r.map(function (y) { return y.id + ' (' + y.nama + ')'; }).join(', ') : 'Tidak ada yang cocok.';
+        var first = r.length && $('#menunggu .row[data-id="' + r[0].id + '"]'); if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }).catch(gagal);
+    };
+    $('#fSal').addEventListener('submit', function (e) {
+      e.preventDefault(); var f = e.target, d = {};
+      ['program', 'tanggal', 'jumlah', 'judul', 'ket', 'bukti'].forEach(function (n) { d[n] = f[n].value; }); d.jumlah = d.jumlah.replace(/\D/g, '');
+      rpc('catatPenyaluran', TOKEN, d).then(function (r) { toast('Penyaluran tercatat. Sisa saldo ' + rupiah(r.saldo) + '.'); f.judul.value = ''; f.ket.value = ''; f.jumlah.value = ''; f.bukti.value = ''; muat(); }).catch(gagal);
+    });
+    $('#progList').addEventListener('click', function (e) { var b = e.target.closest('[data-s]'); if (!b) return; rpc('setStatusProgram', TOKEN, b.dataset.k, b.dataset.s).then(function (r) { toast(r.kode + ': ' + r.status); muat(); }).catch(gagal); });
+    $('#fTunai').addEventListener('submit', function (e) {
+      e.preventDefault(); var f = e.target;
+      rpc('catatDonasiTunai', TOKEN, { program: f.program.value, nominal: f.nominal.value.replace(/\D/g, ''), nama: f.nama.value, pesan: f.pesan.value }).then(function (r) { toast('Donasi tunai ' + rupiah(r.total) + ' tercatat.'); f.reset(); muat(); }).catch(gagal);
+    });
+    $('#btnCsv').onclick = function () { rpc('eksporDonasi', TOKEN, '').then(function (c) { unduh(c, 'donasi-' + A.hariIni + '.csv'); }).catch(gagal); };
+    $('#tabs').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      $$('#tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      $$('.pane').forEach(function (p) { p.classList.toggle('on', p.id === 'p-' + b.dataset.t); });
+    });
+    if (TOKEN) muat();
+  </script>
+</body>
+</html>
